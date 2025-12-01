@@ -12,7 +12,6 @@ const createOrder = async (req, res) => {
     const userId = req.user._id;
     const sessionId = req.headers['x-session-id'] || null;
 
-    // Get cart
     let cart = await Cart.findOne({
       $or: [{ user: userId }, { sessionId: sessionId }],
     }).populate('items.product');
@@ -21,7 +20,6 @@ const createOrder = async (req, res) => {
       return res.status(400).json({ message: 'Cart is empty' });
     }
 
-    // Prepare order items with product details
     const orderItems = [];
     let totalPrice = 0;
 
@@ -43,7 +41,6 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // Create order
     const order = await Order.create({
       user: userId,
       items: orderItems,
@@ -53,16 +50,13 @@ const createOrder = async (req, res) => {
 
     await order.populate('user', 'name email');
 
-    // Clear cart
     cart.items = [];
     await cart.save();
 
-    // Send confirmation email
     try {
       await sendOrderConfirmationEmail(order);
     } catch (emailError) {
       console.error('Error sending email:', emailError);
-      // Don't fail the order if email fails
     }
 
     res.status(201).json(order);
@@ -95,7 +89,6 @@ const getOrderById = async (req, res) => {
       return res.status(404).json({ message: 'Order not found' });
     }
 
-    // Check if user owns this order
     if (req.user && order.user._id.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'Not authorized' });
     }

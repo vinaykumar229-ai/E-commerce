@@ -2,7 +2,8 @@ import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
-// Get or generate session ID
+const api = axios.create({ baseURL: API_URL });
+
 const getSessionId = () => {
   let sessionId = localStorage.getItem('sessionId');
   if (!sessionId) {
@@ -12,13 +13,13 @@ const getSessionId = () => {
   return sessionId;
 };
 
-// Add session ID to requests
-axios.interceptors.request.use((config) => {
+api.interceptors.request.use((config) => {
   const sessionId = getSessionId();
+  if (!config.headers) config.headers = {};
   config.headers['x-session-id'] = sessionId;
   return config;
 });
 
-export default axios;
+export default api;
 export { API_URL };
 

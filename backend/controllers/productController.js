@@ -8,7 +8,6 @@ const getProducts = async (req, res) => {
 
     let query = {};
 
-    // Search by name or description
     if (req.query.search) {
       query.$or = [
         { name: { $regex: req.query.search, $options: 'i' } },
@@ -16,17 +15,14 @@ const getProducts = async (req, res) => {
       ];
     }
 
-    // Filter by category
     if (req.query.category) {
       query.category = req.query.category;
     }
 
-    // Filter by size
     if (req.query.size) {
       query.sizes = { $in: [req.query.size] };
     }
 
-    // Filter by price range
     if (req.query.minPrice || req.query.maxPrice) {
       query.price = {};
       if (req.query.minPrice) {

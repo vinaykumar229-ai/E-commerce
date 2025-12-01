@@ -63,7 +63,6 @@ const addToCart = async (req, res) => {
       });
     }
 
-    // Check if item with same product and size already exists
     const existingItemIndex = cart.items.findIndex(
       (item) => item.product.toString() === productId && item.size === size
     );

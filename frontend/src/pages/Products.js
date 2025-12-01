@@ -38,14 +38,15 @@ const Products = () => {
       if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
 
       const response = await axios.get(`${API_URL}/products?${params}`);
-      setProducts(response.data.products);
+      console.log('fetchProducts response', response.data);
+      setProducts(response.data.products || []);
       setPagination({
         ...pagination,
         currentPage: response.data.currentPage,
         totalPages: response.data.totalPages,
       });
     } catch (error) {
-      console.error('Error fetching products:', error);
+      console.error('Error fetching products:', error.response?.data || error.message || error);
     } finally {
       setLoading(false);
     }
